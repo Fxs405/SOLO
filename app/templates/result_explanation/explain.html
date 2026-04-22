@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}结果解释 - 多组学癌症辅助诊断系统{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-chat-square-text me-2"></i>结果解释
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ url_for('result_explanation.history') }}" class="btn btn-outline-primary">
+                <i class="bi bi-clock-history me-1"></i>解释历史
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="bi bi-sliders me-2"></i>配置解释任务
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if not available_inferences %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <h3 class="mt-3 text-muted">暂无可用数据</h3>
+                        <p class="text-muted mb-4">请先完成模型推理流程</p>
+                        <a href="{{ url_for('model_inference.inference') }}" class="btn btn-info text-white">
+                            <i class="bi bi-cpu me-1"></i>去进行推理
+                        </a>
+                    </div>
+                    {% else %}
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-4">
+                            <label for="inference_task_id" class="form-label">
+                                <i class="bi bi-box me-2"></i>选择推理任务
+                            </label>
+                            {{ form.inference_task_id(class="form-select form-select-lg") }}
+                            {% if form.inference_task_id.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.inference_task_id.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-lightbulb me-2"></i>选择解释方法
+                            </label>
+                            <div class="row">
+                                <div class="col-md-3 mb-2">
+                                    <div class="card border-secondary h-100">
+                                        <div class="card-body text-center py-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="explanation_type" id="type_feature" value="feature_importance"
+                                                    {% if form.explanation_type.data == 'feature_importance' %}checked{% endif %}>
+                                                <label class="form-check-label w-100" for="type_feature">
+                                                    <i class="bi bi-bar-chart-line-fill fs-2 text-secondary d-block mb-2"></i>
+                                                    <strong>特征重要性</strong>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="card border-info h-100">
+                                        <div class="card-body text-center py-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="explanation_type" id="type_shap" value="shap"
+                                                    {% if form.explanation_type.data == 'shap' %}checked{% endif %}>
+                                                <label class="form-check-label w-100" for="type_shap">
+                                                    <i class="bi bi-graph-up fs-2 text-info d-block mb-2"></i>
+                                                    <strong>SHAP分析</strong>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="card border-success h-100">
+                                        <div class="card-body text-center py-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="explanation_type" id="type_lime" value="lime"
+                                                    {% if form.explanation_type.data == 'lime' %}checked{% endif %}>
+                                                <label class="form-check-label w-100" for="type_lime">
+                                                    <i class="bi bi-pie-chart-fill fs-2 text-success d-block mb-2"></i>
+                                                    <strong>LIME解释</strong>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="card border-warning h-100">
+                                        <div class="card-body text-center py-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="explanation_type" id="type_all" value="all"
+                                                    {% if form.explanation_type.data == 'all' or not form.explanation_type.data %}checked{% endif %}>
+                                                <label class="form-check-label w-100" for="type_all">
+                                                    <i class="bi bi-stars fs-2 text-warning d-block mb-2"></i>
+                                                    <strong class="text-warning">全部解释</strong>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% if form.explanation_type.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.explanation_type.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h6><i class="bi bi-info-circle text-warning me-2"></i>解释方法说明</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <ul class="text-muted small mb-0 ps-3">
+                                            <li><strong>特征重要性：</strong>分析各生物标志物对预测结果的贡献度</li>
+                                            <li><strong>SHAP分析：</strong>基于SHAP值的特征影响分析，提供全局和局部解释</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <ul class="text-muted small mb-0 ps-3">
+                                            <li><strong>LIME解释：</strong>局部可解释性分析，解释单个预测结果</li>
+                                            <li><strong>全部解释：</strong>生成所有类型的解释（推荐）</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info" role="alert">
+                            <h6 class="alert-heading"><i class="bi bi-code-slash me-2"></i>接口预留说明</h6>
+                            <p class="mb-0 text-muted small">
+                                本模块预留了可解释性AI接口，可集成SHAP、LIME、Captum等框架。
+                                当前使用模拟数据进行演示。
+                            </p>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-warning btn-lg") }}
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-secondary">
+                        <i class="bi bi-clock-history me-2"></i>最近解释任务
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_explanations %}
+                    <div class="list-group list-group-flush">
+                        {% for explanation in recent_explanations %}
+                        <a href="{{ url_for('result_explanation.detail', explanation_id=explanation.id) }}" class="list-group-item list-group-item-action py-2">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <h6 class="mb-1">
+                                    {% if explanation.explanation_type == 'feature_importance' %}
+                                    特征重要性
+                                    {% elif explanation.explanation_type == 'shap' %}
+                                    SHAP分析
+                                    {% elif explanation.explanation_type == 'lime' %}
+                                    LIME解释
+                                    {% elif explanation.explanation_type == 'all' %}
+                                    全部解释
+                                    {% endif %}
+                                </h6>
+                                {% if explanation.status == 'pending' %}
+                                <span class="badge bg-secondary">待处理</span>
+                                {% elif explanation.status == 'running' %}
+                                <span class="badge bg-warning">处理中</span>
+                                {% elif explanation.status == 'completed' %}
+                                <span class="badge bg-success">已完成</span>
+                                {% elif explanation.status == 'error' %}
+                                <span class="badge bg-danger">错误</span>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">{{ explanation.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-chat-square-text fs-1 text-muted"></i>
+                        <p class="mt-2 text-muted">暂无解释任务</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="bi bi-lightbulb me-2"></i>为什么需要解释？
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6><i class="bi bi-check-circle text-success me-2"></i>临床可解释性</h6>
+                        <p class="text-muted small mb-0">
+                            帮助医生理解AI决策的依据，增强临床信任度
+                        </p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <h6><i class="bi bi-check-circle text-success me-2"></i>发现关键生物标志物</h6>
+                        <p class="text-muted small mb-0">
+                            识别对癌症诊断最重要的基因和生物标志物
+                        </p>
+                    </div>
+                    <hr>
+                    <div>
+                        <h6><i class="bi bi-check-circle text-success me-2"></i>模型验证</h6>
+                        <p class="text-muted small mb-0">
+                            验证模型是否关注了正确的生物学特征
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

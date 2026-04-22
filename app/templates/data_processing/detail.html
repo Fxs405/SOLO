@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}处理任务详情 - 多组学癌症辅助诊断系统{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-gear me-2"></i>处理任务详情
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ url_for('data_processing.history') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>返回列表
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-info-circle me-2"></i>任务基本信息
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">任务名称</label>
+                            <h5 class="mb-0">{{ process_task.task_name }}</h5>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">处理类型</label>
+                            <h5 class="mb-0">
+                                {% if process_task.process_type == 'cleaning' %}
+                                <span class="badge bg-secondary py-2 px-3">数据清洗</span>
+                                {% elif process_task.process_type == 'normalization' %}
+                                <span class="badge bg-info py-2 px-3">标准化</span>
+                                {% elif process_task.process_type == 'alignment' %}
+                                <span class="badge bg-warning py-2 px-3">数据对齐</span>
+                                {% elif process_task.process_type == 'full_pipeline' %}
+                                <span class="badge bg-success py-2 px-3">完整流程</span>
+                                {% endif %}
+                            </h5>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">创建时间</label>
+                            <p class="mb-0 h5">{{ process_task.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">当前状态</label>
+                            <p class="mb-0 h5">
+                                {% if process_task.status == 'pending' %}
+                                <span class="badge bg-secondary py-2 px-3">待处理</span>
+                                {% elif process_task.status == 'running' %}
+                                <span class="badge bg-warning py-2 px-3">处理中</span>
+                                {% elif process_task.status == 'completed' %}
+                                <span class="badge bg-success py-2 px-3">已完成</span>
+                                {% elif process_task.status == 'error' %}
+                                <span class="badge bg-danger py-2 px-3">错误</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {% if process_task.started_at %}
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">开始时间</label>
+                            <p class="mb-0 h5">{{ process_task.started_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                        </div>
+                        {% if process_task.completed_at %}
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">完成时间</label>
+                            <p class="mb-0 h5">{{ process_task.completed_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">重试次数</label>
+                            <p class="mb-0 h5">
+                                {{ process_task.retry_count }} / 3
+                                {% if process_task.retry_count > 0 %}
+                                <i class="bi bi-arrow-repeat text-warning"></i>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {% if process_task.error_message %}
+                    <div class="mb-4">
+                        <label class="form-label text-muted mb-1">错误信息</label>
+                        <div class="alert alert-danger mb-0">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            {{ process_task.error_message }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if process_task.log_message %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-journal-text me-2"></i>处理日志
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="bg-dark text-light p-3 rounded" style="max-height: 400px; overflow-y: auto;">
+                        <pre class="mb-0">{{ process_task.log_message }}</pre>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="bi bi-cpu me-2"></i>相关推理任务
+                    </h6>
+                    <a href="{{ url_for('model_inference.inference', process_id=process_task.id) }}" class="btn btn-info btn-sm text-white">
+                        <i class="bi bi-plus me-1"></i>新建推理任务
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if inferences %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>模型名称</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inference in inferences %}
+                                <tr>
+                                    <td>{{ inference.model_name }}</td>
+                                    <td>
+                                        {% if inference.status == 'pending' %}
+                                        <span class="badge bg-secondary">待处理</span>
+                                        {% elif inference.status == 'running' %}
+                                        <span class="badge bg-warning">处理中</span>
+                                        {% elif inference.status == 'completed' %}
+                                        <span class="badge bg-success">已完成</span>
+                                        {% elif inference.status == 'error' %}
+                                        <span class="badge bg-danger">错误</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ inference.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <a href="{{ url_for('model_inference.detail', inference_id=inference.id) }}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-cpu fs-1 text-muted"></i>
+                        <p class="mt-2 text-muted">暂无推理任务</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-lightning me-2"></i>快捷操作
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if process_task.status == 'completed' %}
+                        <a href="{{ url_for('model_inference.inference', process_id=process_task.id) }}" class="btn btn-info text-white">
+                            <i class="bi bi-cpu me-2"></i>开始模型推理
+                        </a>
+                        {% elif process_task.status == 'error' %}
+                        <form method="POST" action="{{ url_for('data_processing.retry', process_id=process_task.id) }}">
+                            <button type="submit" class="btn btn-warning w-100" 
+                                    onclick="return confirm('确定要重试此任务吗？')">
+                                <i class="bi bi-arrow-repeat me-2"></i>重试任务
+                            </button>
+                        </form>
+                        {% elif process_task.status == 'running' %}
+                        <div class="alert alert-info text-center mb-0">
+                            <i class="bi bi-hourglass-split me-2"></i>任务正在处理中...
+                        </div>
+                        {% elif process_task.status == 'pending' %}
+                        <div class="alert alert-secondary text-center mb-0">
+                            <i class="bi bi-clock me-2"></i>任务正在排队中...
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-secondary">
+                        <i class="bi bi-stars me-2"></i>处理进度
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>
+                                {% if process_task.status == 'pending' %}
+                                <i class="bi bi-clock"></i> 等待中
+                                {% elif process_task.status == 'running' %}
+                                <i class="bi bi-hourglass-split"></i> 处理中
+                                {% elif process_task.status == 'completed' %}
+                                <i class="bi bi-check-circle-fill text-success"></i> 已完成
+                                {% elif process_task.status == 'error' %}
+                                <i class="bi bi-x-circle-fill text-danger"></i> 失败
+                                {% endif %}
+                            </small>
+                            <small class="text-muted">
+                                {% if process_task.status == 'pending' %}0{% elif process_task.status == 'running' %}50{% elif process_task.status == 'completed' %}100{% else %}0{% endif %}%
+                            </small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar 
+                                {% if process_task.status == 'completed' %}bg-success
+                                {% elif process_task.status == 'error' %}bg-danger
+                                {% else %}bg-primary{% endif %}" 
+                                role="progressbar" 
+                                style="width: {% if process_task.status == 'pending' %}0%{% elif process_task.status == 'running' %}50%{% elif process_task.status == 'completed' %}100%{% else %}0%{% endif %}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item py-2 px-0 {% if process_task.status in ['running', 'completed'] %}text-success{% endif %}">
+                            <i class="bi {% if process_task.status in ['running', 'completed'] %}bi-check-circle{% else %}bi-circle{% endif %} me-2"></i>
+                            数据加载
+                        </div>
+                        <div class="list-group-item py-2 px-0 {% if process_task.status == 'completed' %}text-success{% endif %}">
+                            <i class="bi {% if process_task.status == 'completed' %}bi-check-circle{% else %}bi-circle{% endif %} me-2"></i>
+                            {% if process_task.process_type == 'cleaning' %}
+                            数据清洗
+                            {% elif process_task.process_type == 'normalization' %}
+                            数据标准化
+                            {% elif process_task.process_type == 'alignment' %}
+                            数据对齐
+                            {% else %}
+                            完整处理流程
+                            {% endif %}
+                        </div>
+                        <div class="list-group-item py-2 px-0 {% if process_task.status == 'completed' %}text-success{% endif %}">
+                            <i class="bi {% if process_task.status == 'completed' %}bi-check-circle{% else %}bi-circle{% endif %} me-2"></i>
+                            结果保存
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
