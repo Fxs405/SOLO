@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}数据处理 - 多组学癌症辅助诊断系统{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-gear me-2"></i>数据处理
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ url_for('data_processing.history') }}" class="btn btn-outline-primary">
+                <i class="bi bi-clock-history me-1"></i>处理历史
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="bi bi-sliders me-2"></i>配置处理任务
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if not available_data %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <h3 class="mt-3 text-muted">暂无可用数据</h3>
+                        <p class="text-muted mb-4">请先上传多组学数据</p>
+                        <a href="{{ url_for('data_inflow.upload') }}" class="btn btn-primary">
+                            <i class="bi bi-plus me-1"></i>上传数据
+                        </a>
+                    </div>
+                    {% else %}
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-database me-2"></i>处理流程
+                            </label>
+                            <div class="step-indicator mb-4">
+                                <div class="step active">
+                                    <div class="step-number">1</div>
+                                    <small>数据清洗</small>
+                                </div>
+                                <div class="step active">
+                                    <div class="step-number">2</div>
+                                    <small>标准化</small>
+                                </div>
+                                <div class="step active">
+                                    <div class="step-number">3</div>
+                                    <small>数据对齐</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="data_upload_id" class="form-label">
+                                <i class="bi bi-file-earmark me-2"></i>选择数据源
+                            </label>
+                            {{ form.data_upload_id(class="form-select form-select-lg") }}
+                            {% if form.data_upload_id.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.data_upload_id.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-gear me-2"></i>处理类型
+                            </label>
+                            <div class="row">
+                                <div class="col-md-3 mb-2">
+                                    <div class="card border-secondary h-100">
+                                        <div class="card-body text-center py-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="process_type" id="type_cleaning" value="cleaning"
+                                                    {% if form.process_type.data == 'cleaning' %}checked{% endif %}>
+                                                <label class="form-check-label w-100" for="type_cleaning">
+                                                    <i class="bi bi-bucket fs-2 text-secondary d-block mb-2"></i>
+                                                    <strong>数据清洗</strong>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="card border-secondary h-100">
+                                        <div class="card-body text-center py-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="process_type" id="type_normalization" value="normalization"
+                                                    {% if form.process_type.data == 'normalization' %}checked{% endif %}>
+                                                <label class="form-check-label w-100" for="type_normalization">
+                                                    <i class="bi bi-bar-chart-line fs-2 text-secondary d-block mb-2"></i>
+                                                    <strong>标准化</strong>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="card border-secondary h-100">
+                                        <div class="card-body text-center py-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="process_type" id="type_alignment" value="alignment"
+                                                    {% if form.process_type.data == 'alignment' %}checked{% endif %}>
+                                                <label class="form-check-label w-100" for="type_alignment">
+                                                    <i class="bi bi-distribute-horizontal fs-2 text-secondary d-block mb-2"></i>
+                                                    <strong>数据对齐</strong>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="card border-success h-100">
+                                        <div class="card-body text-center py-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="process_type" id="type_full" value="full_pipeline"
+                                                    {% if form.process_type.data == 'full_pipeline' or not form.process_type.data %}checked{% endif %}>
+                                                <label class="form-check-label w-100" for="type_full">
+                                                    <i class="bi bi-rocket-takeoff fs-2 text-success d-block mb-2"></i>
+                                                    <strong class="text-success">完整流程</strong>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% if form.process_type.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.process_type.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="task_name" class="form-label">
+                                <i class="bi bi-tag me-2"></i>任务名称 (可选)
+                            </label>
+                            {{ form.task_name(class="form-control", placeholder="留空将自动生成") }}
+                            {% if form.task_name.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.task_name.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h6><i class="bi bi-info-circle text-info me-2"></i>处理说明</h6>
+                                <ul class="text-muted small mb-0 ps-3">
+                                    <li><strong>数据清洗：</strong>去除噪声、处理缺失值、移除异常值</li>
+                                    <li><strong>标准化：</strong>将数据转换为标准正态分布</li>
+                                    <li><strong>数据对齐：</strong>跨平台数据整合与特征对齐</li>
+                                    <li><strong>完整流程：</strong>依次执行所有预处理步骤（推荐）</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-success btn-lg") }}
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-secondary">
+                        <i class="bi bi-clock-history me-2"></i>最近处理任务
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_processes %}
+                    <div class="list-group list-group-flush">
+                        {% for process in recent_processes %}
+                        <a href="{{ url_for('data_processing.detail', process_id=process.id) }}" class="list-group-item list-group-item-action py-2">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <h6 class="mb-1 text-truncate">{{ process.task_name }}</h6>
+                                {% if process.status == 'pending' %}
+                                <span class="badge bg-secondary">待处理</span>
+                                {% elif process.status == 'running' %}
+                                <span class="badge bg-warning">处理中</span>
+                                {% elif process.status == 'completed' %}
+                                <span class="badge bg-success">已完成</span>
+                                {% elif process.status == 'error' %}
+                                <span class="badge bg-danger">错误</span>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">{{ process.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-gear fs-1 text-muted"></i>
+                        <p class="mt-2 text-muted">暂无处理任务</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="bi bi-stars me-2"></i>系统特性
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6><i class="bi bi-arrow-repeat text-success me-2"></i>自动重试</h6>
+                        <p class="text-muted small mb-0">
+                            处理失败时系统会自动重试最多3次
+                        </p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <h6><i class="bi bi-shield-check text-info me-2"></i>智能回退</h6>
+                        <p class="text-muted small mb-0">
+                            失败时自动回退到上一稳定状态
+                        </p>
+                    </div>
+                    <hr>
+                    <div>
+                        <h6><i class="bi bi-journal-text text-primary me-2"></i>详细日志</h6>
+                        <p class="text-muted small mb-0">
+                            记录每一步处理的详细日志
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
