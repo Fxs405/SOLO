@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 多组学癌症辅助诊断系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg">
+            <div class="card-header bg-success text-white text-center py-4">
+                <h3 class="mb-0">
+                    <i class="bi bi-person-plus me-2"></i>用户注册
+                </h3>
+                <p class="mb-0 mt-2 opacity-75">创建您的新账户</p>
+            </div>
+            <div class="card-body p-5">
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-4">
+                        <label for="username" class="form-label">
+                            <i class="bi bi-person me-2"></i>用户名
+                        </label>
+                        {{ form.username(class="form-control form-control-lg", placeholder="请输入用户名") }}
+                        {% if form.username.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.username.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="text-muted">用户名长度在2-64个字符之间</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="email" class="form-label">
+                            <i class="bi bi-envelope me-2"></i>邮箱地址
+                        </label>
+                        {{ form.email(class="form-control form-control-lg", placeholder="请输入邮箱地址") }}
+                        {% if form.email.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.email.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label">
+                            <i class="bi bi-lock me-2"></i>密码
+                        </label>
+                        {{ form.password(class="form-control form-control-lg", placeholder="请输入密码") }}
+                        {% if form.password.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.password.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password2" class="form-label">
+                            <i class="bi bi-lock-fill me-2"></i>确认密码
+                        </label>
+                        {{ form.password2(class="form-control form-control-lg", placeholder="请再次输入密码") }}
+                        {% if form.password2.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.password2.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class="btn btn-success btn-lg btn-block") }}
+                    </div>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <p class="mb-0">已有账户？ 
+                        <a href="{{ url_for('auth.login') }}" class="text-primary text-decoration-none">
+                            立即登录
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

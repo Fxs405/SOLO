@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}解释详情 - 多组学癌症辅助诊断系统{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-chat-square-text me-2"></i>解释详情
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ url_for('result_explanation.history') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>返回列表
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-info-circle me-2"></i>解释任务信息
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">解释类型</label>
+                            <h5 class="mb-0">
+                                {% if explanation.explanation_type == 'feature_importance' %}
+                                <i class="bi bi-bar-chart-line-fill me-2 text-secondary"></i>特征重要性
+                                {% elif explanation.explanation_type == 'shap' %}
+                                <i class="bi bi-graph-up me-2 text-info"></i>SHAP分析
+                                {% elif explanation.explanation_type == 'lime' %}
+                                <i class="bi bi-pie-chart-fill me-2 text-success"></i>LIME解释
+                                {% elif explanation.explanation_type == 'all' %}
+                                <i class="bi bi-stars me-2 text-warning"></i>全部解释
+                                {% endif %}
+                            </h5>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">当前状态</label>
+                            <h5 class="mb-0">
+                                {% if explanation.status == 'pending' %}
+                                <span class="badge bg-secondary py-2 px-3">待处理</span>
+                                {% elif explanation.status == 'running' %}
+                                <span class="badge bg-warning py-2 px-3">处理中</span>
+                                {% elif explanation.status == 'completed' %}
+                                <span class="badge bg-success py-2 px-3">已完成</span>
+                                {% elif explanation.status == 'error' %}
+                                <span class="badge bg-danger py-2 px-3">错误</span>
+                                {% endif %}
+                            </h5>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">创建时间</label>
+                            <p class="mb-0 h5">{{ explanation.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">关联推理任务</label>
+                            <p class="mb-0 h5">
+                                <a href="{{ url_for('model_inference.detail', inference_id=explanation.inference_task.id) }}" class="text-decoration-none">
+                                    {{ explanation.inference_task.model_name }}
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if explanation.content %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="bi bi-journal-text me-2"></i>解释内容
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="bg-light p-4 rounded">
+                        <pre class="mb-0" style="white-space: pre-wrap;">{{ explanation.content }}</pre>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if explanation.chart_path %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="bi bi-bar-chart me-2"></i>解释图表
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <div class="alert alert-info mb-0">
+                            <i class="bi bi-image me-2"></i>
+                            图表将在此处显示（预留接口）
+                        </div>
+                        <div class="mt-4 p-5 bg-light rounded" style="height: 400px;">
+                            <div class="d-flex flex-column justify-content-center align-items-center h-100">
+                                <i class="bi bi-graph-up fs-1 text-muted"></i>
+                                <p class="mt-2 text-muted">图表展示区域</p>
+                                <small class="text-muted">支持的图表类型：特征重要性柱状图、SHAP摘要图、LIME贡献图等</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if explanation.status == 'completed' %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="bi bi-lightbulb me-2"></i>示例解释结果
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <h6><i class="bi bi-star-fill text-warning me-2"></i>Top 5 重要特征</h6>
+                            <div class="list-group">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>TP53 基因表达</span>
+                                    <span class="badge bg-danger rounded-pill">1.00</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>EGFR 甲基化</span>
+                                    <span class="badge bg-warning rounded-pill">0.85</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>BRCA1 CNV</span>
+                                    <span class="badge bg-info rounded-pill">0.72</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>PIK3CA 突变</span>
+                                    <span class="badge bg-secondary rounded-pill">0.65</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>PTEN 表达</span>
+                                    <span class="badge bg-secondary rounded-pill">0.58</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <h6><i class="bi bi-info-circle text-info me-2"></i>解释摘要</h6>
+                            <div class="alert alert-light">
+                                <p class="mb-2"><strong>模型决策依据：</strong></p>
+                                <ul class="mb-0 ps-3 text-muted small">
+                                    <li>TP53 基因低表达是最主要的风险因素</li>
+                                    <li>EGFR 启动子区域高甲基化提示预后不良</li>
+                                    <li>BRCA1 基因拷贝数增加与肿瘤侵袭性相关</li>
+                                </ul>
+                            </div>
+                            <div class="alert alert-success">
+                                <p class="mb-0"><strong>临床建议：</strong></p>
+                                <p class="mb-0 text-muted small mt-1">
+                                    建议结合临床检查进一步验证这些生物标志物的表达情况。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-lightning me-2"></i>快捷操作
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if explanation.status == 'completed' %}
+                        <a href="{{ url_for('result_display.results') }}" class="btn btn-success">
+                            <i class="bi bi-graph-up me-2"></i>查看结果展示
+                        </a>
+                        {% elif explanation.status == 'running' %}
+                        <div class="alert alert-info text-center mb-0">
+                            <i class="bi bi-hourglass-split me-2"></i>解释生成中...
+                        </div>
+                        {% elif explanation.status == 'pending' %}
+                        <div class="alert alert-secondary text-center mb-0">
+                            <i class="bi bi-clock me-2"></i>任务正在排队中...
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-secondary">
+                        <i class="bi bi-stars me-2"></i>处理进度
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>
+                                {% if explanation.status == 'pending' %}
+                                <i class="bi bi-clock"></i> 等待中
+                                {% elif explanation.status == 'running' %}
+                                <i class="bi bi-hourglass-split"></i> 处理中
+                                {% elif explanation.status == 'completed' %}
+                                <i class="bi bi-check-circle-fill text-success"></i> 已完成
+                                {% elif explanation.status == 'error' %}
+                                <i class="bi bi-x-circle-fill text-danger"></i> 失败
+                                {% endif %}
+                            </small>
+                            <small class="text-muted">
+                                {% if explanation.status == 'pending' %}0{% elif explanation.status == 'running' %}50{% elif explanation.status == 'completed' %}100{% else %}0{% endif %}%
+                            </small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar 
+                                {% if explanation.status == 'completed' %}bg-success
+                                {% elif explanation.status == 'error' %}bg-danger
+                                {% else %}bg-warning{% endif %}" 
+                                role="progressbar" 
+                                style="width: {% if explanation.status == 'pending' %}0%{% elif explanation.status == 'running' %}50%{% elif explanation.status == 'completed' %}100%{% else %}0%{% endif %}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item py-2 px-0 {% if explanation.status in ['running', 'completed'] %}text-success{% endif %}">
+                            <i class="bi {% if explanation.status in ['running', 'completed'] %}bi-check-circle{% else %}bi-circle{% endif %} me-2"></i>
+                            数据加载
+                        </div>
+                        <div class="list-group-item py-2 px-0 {% if explanation.status == 'completed' %}text-success{% endif %}">
+                            <i class="bi {% if explanation.status == 'completed' %}bi-check-circle{% else %}bi-circle{% endif %} me-2"></i>
+                            特征分析
+                        </div>
+                        <div class="list-group-item py-2 px-0 {% if explanation.status == 'completed' %}text-success{% endif %}">
+                            <i class="bi {% if explanation.status == 'completed' %}bi-check-circle{% else %}bi-circle{% endif %} me-2"></i>
+                            解释生成
+                        </div>
+                        <div class="list-group-item py-2 px-0 {% if explanation.status == 'completed' %}text-success{% endif %}">
+                            <i class="bi {% if explanation.status == 'completed' %}bi-check-circle{% else %}bi-circle{% endif %} me-2"></i>
+                            图表绘制
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="bi bi-code-slash me-2"></i>预留接口
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6><i class="bi bi-plug text-primary me-2"></i>可解释性框架</h6>
+                        <ul class="text-muted small mb-0 ps-3">
+                            <li>SHAP (SHapley Additive exPlanations)</li>
+                            <li>LIME (Local Interpretable Model-agnostic Explanations)</li>
+                            <li>Captum (PyTorch)</li>
+                            <li>SHAPforXGBoost</li>
+                        </ul>
+                    </div>
+                    <hr>
+                    <div>
+                        <h6><i class="bi bi-image text-success me-2"></i>图表类型</h6>
+                        <ul class="text-muted small mb-0 ps-3">
+                            <li>特征重要性柱状图</li>
+                            <li>SHAP摘要图 (Summary Plot)</li>
+                            <li>SHAP力图 (Force Plot)</li>
+                            <li>LIME特征贡献图</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
