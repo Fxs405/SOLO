@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 - 多组学癌症辅助诊断系统{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-speedometer2 me-2"></i>仪表盘
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
+                <i class="bi bi-arrow-clockwise me-1"></i>刷新
+            </button>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                数据上传
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ uploads_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-cloud-upload fs-2 text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <a href="{{ url_for('data_inflow.upload') }}" class="card-link text-primary">
+                        上传新数据 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                处理任务
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ processes_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-gear-wide-connected fs-2 text-success"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <a href="{{ url_for('data_processing.process') }}" class="card-link text-success">
+                        开始处理 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                推理任务
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ inferences_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-cpu fs-2 text-info"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <a href="{{ url_for('model_inference.inference') }}" class="card-link text-info">
+                        开始推理 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                结果查看
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800"><i class="bi bi-graph-up"></i></div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-bar-chart fs-2 text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <a href="{{ url_for('result_display.results') }}" class="card-link text-warning">
+                        查看结果 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-cloud-upload me-2"></i>最近上传的数据
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_uploads %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>文件名</th>
+                                    <th>数据类型</th>
+                                    <th>上传时间</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for upload in recent_uploads %}
+                                <tr>
+                                    <td>{{ upload.filename }}</td>
+                                    <td>
+                                        {% if upload.data_type == 'gene_expression' %}
+                                        <span class="badge bg-primary">基因表达</span>
+                                        {% elif upload.data_type == 'methylation' %}
+                                        <span class="badge bg-success">甲基化</span>
+                                        {% elif upload.data_type == 'cnv' %}
+                                        <span class="badge bg-info">CNV</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ upload.upload_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        {% if upload.status == 'uploaded' %}
+                                        <span class="badge bg-secondary">已上传</span>
+                                        {% elif upload.status == 'processing' %}
+                                        <span class="badge bg-warning">处理中</span>
+                                        {% elif upload.status == 'completed' %}
+                                        <span class="badge bg-success">已完成</span>
+                                        {% elif upload.status == 'error' %}
+                                        <span class="badge bg-danger">错误</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <p class="mt-2 text-muted">暂无上传数据</p>
+                        <a href="{{ url_for('data_inflow.upload') }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus"></i> 上传第一个数据
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="bi bi-activity me-2"></i>最近处理任务
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_processes %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>任务名</th>
+                                    <th>处理类型</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for process in recent_processes %}
+                                <tr>
+                                    <td>{{ process.task_name or '未命名任务' }}</td>
+                                    <td>
+                                        {% if process.process_type == 'cleaning' %}
+                                        数据清洗
+                                        {% elif process.process_type == 'normalization' %}
+                                        标准化
+                                        {% elif process.process_type == 'alignment' %}
+                                        数据对齐
+                                        {% elif process.process_type == 'full_pipeline' %}
+                                        完整流程
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if process.status == 'pending' %}
+                                        <span class="badge bg-secondary">待处理</span>
+                                        {% elif process.status == 'running' %}
+                                        <span class="badge bg-warning">处理中</span>
+                                        {% elif process.status == 'completed' %}
+                                        <span class="badge bg-success">已完成</span>
+                                        {% elif process.status == 'error' %}
+                                        <span class="badge bg-danger">错误</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ process.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-gear fs-1 text-muted"></i>
+                        <p class="mt-2 text-muted">暂无处理任务</p>
+                        <a href="{{ url_for('data_processing.process') }}" class="btn btn-success btn-sm">
+                            <i class="bi bi-play"></i> 开始处理
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="bi bi-cpu me-2"></i>最近推理任务
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_inferences %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>模型</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inference in recent_inferences %}
+                                <tr>
+                                    <td>{{ inference.model_name }}</td>
+                                    <td>
+                                        {% if inference.status == 'pending' %}
+                                        <span class="badge bg-secondary">待处理</span>
+                                        {% elif inference.status == 'running' %}
+                                        <span class="badge bg-warning">处理中</span>
+                                        {% elif inference.status == 'completed' %}
+                                        <span class="badge bg-success">已完成</span>
+                                        {% elif inference.status == 'error' %}
+                                        <span class="badge bg-danger">错误</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ inference.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-cpu fs-1 text-muted"></i>
+                        <p class="mt-2 text-muted">暂无推理任务</p>
+                        <a href="{{ url_for('model_inference.inference') }}" class="btn btn-info btn-sm text-white">
+                            <i class="bi bi-play"></i> 开始推理
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="bi bi-rocket-takeoff me-2"></i>快速开始
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="{{ url_for('data_inflow.upload') }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1"><i class="bi bi-1-circle-fill text-primary me-2"></i>上传多组学数据</h5>
+                            </div>
+                            <p class="mb-1 text-muted">上传基因表达、甲基化或CNV数据文件</p>
+                        </a>
+                        <a href="{{ url_for('data_processing.process') }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1"><i class="bi bi-2-circle-fill text-success me-2"></i>数据预处理</h5>
+                            </div>
+                            <p class="mb-1 text-muted">进行数据清洗、标准化和对齐</p>
+                        </a>
+                        <a href="{{ url_for('model_inference.inference') }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1"><i class="bi bi-3-circle-fill text-info me-2"></i>模型推理</h5>
+                            </div>
+                            <p class="mb-1 text-muted">使用AI模型进行癌症诊断预测</p>
+                        </a>
+                        <a href="{{ url_for('result_explanation.explain') }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1"><i class="bi bi-4-circle-fill text-warning me-2"></i>结果解释</h5>
+                            </div>
+                            <p class="mb-1 text-muted">获取AI决策的可解释性分析</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

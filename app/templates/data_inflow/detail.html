@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}数据详情 - 多组学癌症辅助诊断系统{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-file-earmark-text me-2"></i>数据详情
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ url_for('data_inflow.history') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>返回列表
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-info-circle me-2"></i>基本信息
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">文件名</label>
+                            <h5 class="mb-0">
+                                <i class="bi bi-file-earmark-text me-2 text-primary"></i>
+                                {{ upload.filename }}
+                            </h5>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">数据类型</label>
+                            <h5 class="mb-0">
+                                {% if upload.data_type == 'gene_expression' %}
+                                <span class="badge bg-primary py-2 px-3">
+                                    <i class="bi bi-dna me-1"></i>基因表达数据
+                                </span>
+                                {% elif upload.data_type == 'methylation' %}
+                                <span class="badge bg-success py-2 px-3">
+                                    <i class="bi bi-molecule me-1"></i>甲基化数据
+                                </span>
+                                {% elif upload.data_type == 'cnv' %}
+                                <span class="badge bg-info py-2 px-3">
+                                    <i class="bi bi-zoom-in me-1"></i>CNV数据
+                                </span>
+                                {% endif %}
+                            </h5>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">文件大小</label>
+                            <p class="mb-0 h5">
+                                {{ (upload.file_size / 1024 / 1024) | round(2) }} MB
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">上传时间</label>
+                            <p class="mb-0 h5">
+                                {{ upload.upload_time.strftime('%Y-%m-%d %H:%M:%S') }}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">当前状态</label>
+                            <p class="mb-0 h5">
+                                {% if upload.status == 'uploaded' %}
+                                <span class="badge bg-secondary py-2 px-3">已上传</span>
+                                {% elif upload.status == 'processing' %}
+                                <span class="badge bg-warning py-2 px-3">处理中</span>
+                                {% elif upload.status == 'completed' %}
+                                <span class="badge bg-success py-2 px-3">已完成</span>
+                                {% elif upload.status == 'error' %}
+                                <span class="badge bg-danger py-2 px-3">错误</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {% if upload.description %}
+                    <div class="mb-4">
+                        <label class="form-label text-muted mb-1">描述</label>
+                        <p class="mb-0">{{ upload.description }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="bi bi-activity me-2"></i>相关处理任务
+                    </h6>
+                    <a href="{{ url_for('data_processing.process', upload_id=upload.id) }}" class="btn btn-success btn-sm">
+                        <i class="bi bi-plus me-1"></i>新建处理任务
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if processes %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>任务名称</th>
+                                    <th>处理类型</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for process in processes %}
+                                <tr>
+                                    <td>{{ process.task_name or '未命名任务' }}</td>
+                                    <td>
+                                        {% if process.process_type == 'cleaning' %}
+                                        数据清洗
+                                        {% elif process.process_type == 'normalization' %}
+                                        标准化
+                                        {% elif process.process_type == 'alignment' %}
+                                        数据对齐
+                                        {% elif process.process_type == 'full_pipeline' %}
+                                        完整流程
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if process.status == 'pending' %}
+                                        <span class="badge bg-secondary">待处理</span>
+                                        {% elif process.status == 'running' %}
+                                        <span class="badge bg-warning">处理中</span>
+                                        {% elif process.status == 'completed' %}
+                                        <span class="badge bg-success">已完成</span>
+                                        {% elif process.status == 'error' %}
+                                        <span class="badge bg-danger">错误</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ process.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <a href="{{ url_for('data_processing.detail', process_id=process.id) }}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-gear fs-1 text-muted"></i>
+                        <p class="mt-2 text-muted">暂无处理任务</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-lightning me-2"></i>快捷操作
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('data_processing.process', upload_id=upload.id) }}" class="btn btn-success">
+                            <i class="bi bi-gear me-2"></i>开始数据处理
+                        </a>
+                        <button type="button" class="btn btn-outline-danger" 
+                                onclick="confirmDelete('{{ upload.id }}', '{{ upload.filename }}')">
+                            <i class="bi bi-trash me-2"></i>删除此数据
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="bi bi-stars me-2"></i>处理建议
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6><i class="bi bi-check-circle text-success me-2"></i>推荐流程</h6>
+                        <ol class="text-muted small mb-0 ps-3">
+                            <li class="mb-2">数据清洗 - 去除噪声和异常值</li>
+                            <li class="mb-2">标准化 - 统一数据尺度</li>
+                            <li class="mb-2">数据对齐 - 跨平台数据整合</li>
+                            <li>模型推理 - AI诊断预测</li>
+                        </ol>
+                    </div>
+                    <hr>
+                    <div>
+                        <h6><i class="bi bi-info-circle text-info me-2"></i>提示</h6>
+                        <p class="text-muted small mb-0">
+                            您也可以选择"完整流程"选项，系统将自动执行所有预处理步骤。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="deleteForm" action="{{ url_for('data_inflow.delete', upload_id=upload.id) }}" method="POST" style="display: none;">
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmDelete(uploadId, filename) {
+    if (confirm(`确定要删除文件 "${filename}" 吗？\n此操作不可撤销。`)) {
+        document.getElementById('deleteForm').submit();
+    }
+}
+</script>
+{% endblock %}
