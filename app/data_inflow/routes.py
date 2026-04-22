@@ -9,9 +9,11 @@ from app.forms import DataUploadForm
 from app.models import DataUpload, ProcessTask
 from app.utils import log_error, with_exception_handling, retry_handler
 
-def allowed_file(filename):
+def allowed_file(filename, allowed_extensions=None):
+    if allowed_extensions is None:
+        allowed_extensions = current_app.config['ALLOWED_EXTENSIONS']
     return '.' in filename and \
-           filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
+           filename.rsplit('.', 1)[1].lower() in allowed_extensions
 
 @data_inflow.route('/upload', methods=['GET', 'POST'])
 @login_required
