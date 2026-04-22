@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}数据流入 - 多组学癌症辅助诊断系统{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-cloud-upload me-2"></i>数据流入
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ url_for('data_inflow.history') }}" class="btn btn-outline-primary">
+                <i class="bi bi-clock-history me-1"></i>上传历史
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-file-earmark-arrow-up me-2"></i>上传多组学数据
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-4">
+                            <label for="data_type" class="form-label">
+                                <i class="bi bi-tag me-2"></i>选择数据类型
+                            </label>
+                            <div class="row">
+                                <div class="col-md-4 mb-2">
+                                    <div class="card border-primary">
+                                        <div class="card-body text-center py-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="data_type" id="type_gene" value="gene_expression" 
+                                                    {% if form.data_type.data == 'gene_expression' %}checked{% endif %}>
+                                                <label class="form-check-label w-100" for="type_gene">
+                                                    <i class="bi bi-dna fs-2 text-primary d-block mb-2"></i>
+                                                    <strong>基因表达数据</strong>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <div class="card border-success">
+                                        <div class="card-body text-center py-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="data_type" id="type_methyl" value="methylation"
+                                                    {% if form.data_type.data == 'methylation' %}checked{% endif %}>
+                                                <label class="form-check-label w-100" for="type_methyl">
+                                                    <i class="bi bi-molecule fs-2 text-success d-block mb-2"></i>
+                                                    <strong>甲基化数据</strong>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <div class="card border-info">
+                                        <div class="card-body text-center py-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="data_type" id="type_cnv" value="cnv"
+                                                    {% if form.data_type.data == 'cnv' %}checked{% endif %}>
+                                                <label class="form-check-label w-100" for="type_cnv">
+                                                    <i class="bi bi-zoom-in fs-2 text-info d-block mb-2"></i>
+                                                    <strong>CNV数据</strong>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% if form.data_type.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.data_type.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-file-earmark me-2"></i>选择文件
+                            </label>
+                            <div class="upload-area" id="uploadArea">
+                                <div class="upload-icon">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                </div>
+                                <p class="mt-3 mb-1">
+                                    <strong>点击选择文件</strong> 或拖拽文件到此处
+                                </p>
+                                <p class="text-muted small mb-0">
+                                    支持格式: {{ allowed_extensions | join(', ') | upper }}
+                                </p>
+                                <div class="upload-preview mt-3" id="uploadPreview"></div>
+                            </div>
+                            {{ form.data_file(class="d-none") }}
+                            {% if form.data_file.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.data_file.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-card-text me-2"></i>描述 (可选)
+                            </label>
+                            {{ form.description(class="form-control", rows=3, placeholder="请输入数据描述...") }}
+                            {% if form.description.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.description.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-primary btn-lg") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-info-circle me-2"></i>数据类型说明
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6><i class="bi bi-dna text-primary me-2"></i>基因表达数据</h6>
+                        <p class="text-muted small mb-0">
+                            包含基因表达量的矩阵数据，通常为CSV或TSV格式。
+                        </p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <h6><i class="bi bi-molecule text-success me-2"></i>甲基化数据</h6>
+                        <p class="text-muted small mb-0">
+                            DNA甲基化水平数据，支持BED和VCF格式。
+                        </p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <h6><i class="bi bi-zoom-in text-info me-2"></i>CNV数据</h6>
+                        <p class="text-muted small mb-0">
+                            拷贝数变异数据，用于检测基因扩增或缺失。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-secondary">
+                        <i class="bi bi-clock-history me-2"></i>最近上传
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_uploads %}
+                    <div class="list-group list-group-flush">
+                        {% for upload in recent_uploads %}
+                        <a href="{{ url_for('data_inflow.detail', upload_id=upload.id) }}" class="list-group-item list-group-item-action py-2">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1 text-truncate">{{ upload.filename }}</h6>
+                                <small>
+                                    {% if upload.data_type == 'gene_expression' %}
+                                    <span class="badge bg-primary">基因表达</span>
+                                    {% elif upload.data_type == 'methylation' %}
+                                    <span class="badge bg-success">甲基化</span>
+                                    {% elif upload.data_type == 'cnv' %}
+                                    <span class="badge bg-info">CNV</span>
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <small class="text-muted">{{ upload.upload_time.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <p class="mt-2 text-muted">暂无上传记录</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var uploadArea = document.getElementById('uploadArea');
+    var fileInput = document.querySelector('input[type="file"]');
+    var uploadPreview = document.getElementById('uploadPreview');
+    
+    uploadArea.addEventListener('click', function() {
+        fileInput.click();
+    });
+    
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            updatePreview(e.dataTransfer.files[0]);
+        }
+    });
+    
+    fileInput.addEventListener('change', function() {
+        if (this.files.length) {
+            updatePreview(this.files[0]);
+        }
+    });
+    
+    function updatePreview(file) {
+        var fileSize = formatFileSize(file.size);
+        uploadPreview.innerHTML = `
+            <div class="alert alert-info mb-0">
+                <i class="bi bi-file-earmark-text me-2"></i>
+                <strong>${file.name}</strong>
+                <span class="text-muted ms-2">(${fileSize})</span>
+            </div>
+        `;
+    }
+});
+</script>
+{% endblock %}

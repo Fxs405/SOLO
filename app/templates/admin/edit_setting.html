@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}编辑设置{% else %}添加设置{% endif %} - 多组学癌症辅助诊断系统{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi {% if is_edit %}bi-pencil{% else %}bi-plus{% endif %} me-2"></i>
+            {% if is_edit %}编辑系统设置{% else %}添加系统设置{% endif %}
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ url_for('admin.settings') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>返回设置列表
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-gear me-2"></i>设置信息
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-4">
+                            <label for="key" class="form-label">
+                                <i class="bi bi-key me-2"></i>设置键
+                            </label>
+                            {{ form.key(class="form-control form-control-lg", placeholder="例如: model.default") }}
+                            {% if form.key.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.key.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="text-muted mt-2 d-block">
+                                使用点号分隔的命名空间，例如: <code>upload.max_size</code>、<code>model.default</code>
+                            </small>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="value" class="form-label">
+                                <i class="bi bi-file-earmark-text me-2"></i>设置值
+                            </label>
+                            {{ form.value(class="form-control", rows=5, placeholder="请输入设置值...") }}
+                            {% if form.value.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.value.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="text-muted mt-2 d-block">
+                                支持字符串、数字、JSON格式等多种类型的值。
+                            </small>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-card-text me-2"></i>描述 (可选)
+                            </label>
+                            {{ form.description(class="form-control", rows=2, placeholder="请输入该设置项的描述...") }}
+                            {% if form.description.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.description.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="alert alert-info" role="alert">
+                            <h6 class="alert-heading"><i class="bi bi-info-circle me-2"></i>提示</h6>
+                            <p class="mb-0 small">
+                                系统设置项将在保存后立即生效。修改前请确保您了解该设置项的作用。
+                            </p>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-primary btn-lg") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

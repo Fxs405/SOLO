@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}推理任务详情 - 多组学癌症辅助诊断系统{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="bi bi-cpu me-2"></i>推理任务详情
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ url_for('model_inference.history') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>返回列表
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-info-circle me-2"></i>任务基本信息
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">模型名称</label>
+                            <h5 class="mb-0">
+                                <i class="bi bi-box-fill me-2 text-info"></i>
+                                {{ inference_task.model_name }}
+                            </h5>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">当前状态</label>
+                            <h5 class="mb-0">
+                                {% if inference_task.status == 'pending' %}
+                                <span class="badge bg-secondary py-2 px-3">待处理</span>
+                                {% elif inference_task.status == 'running' %}
+                                <span class="badge bg-warning py-2 px-3">处理中</span>
+                                {% elif inference_task.status == 'completed' %}
+                                <span class="badge bg-success py-2 px-3">已完成</span>
+                                {% elif inference_task.status == 'error' %}
+                                <span class="badge bg-danger py-2 px-3">错误</span>
+                                {% endif %}
+                            </h5>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">创建时间</label>
+                            <p class="mb-0 h5">{{ inference_task.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                        </div>
+                        {% if inference_task.started_at %}
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">开始时间</label>
+                            <p class="mb-0 h5">{{ inference_task.started_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if inference_task.completed_at %}
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">完成时间</label>
+                            <p class="mb-0 h5">{{ inference_task.completed_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-muted mb-1">重试次数</label>
+                            <p class="mb-0 h5">
+                                {{ inference_task.retry_count }} / 3
+                                {% if inference_task.retry_count > 0 %}
+                                <i class="bi bi-arrow-repeat text-warning"></i>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {% if inference_task.error_message %}
+                    <div class="mb-4">
+                        <label class="form-label text-muted mb-1">错误信息</label>
+                        <div class="alert alert-danger mb-0">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            {{ inference_task.error_message }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if inference_task.log_message %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-journal-text me-2"></i>推理日志
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="bg-dark text-light p-3 rounded" style="max-height: 400px; overflow-y: auto;">
+                        <pre class="mb-0">{{ inference_task.log_message }}</pre>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="bi bi-chat-square-text me-2"></i>结果解释
+                    </h6>
+                    <a href="{{ url_for('result_explanation.explain', inference_id=inference_task.id) }}" class="btn btn-warning btn-sm">
+                        <i class="bi bi-plus me-1"></i>生成解释
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if explanations %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>解释类型</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for explanation in explanations %}
+                                <tr>
+                                    <td>
+                                        {% if explanation.explanation_type == 'feature_importance' %}
+                                        特征重要性
+                                        {% elif explanation.explanation_type == 'shap' %}
+                                        SHAP分析
+                                        {% elif explanation.explanation_type == 'lime' %}
+                                        LIME解释
+                                        {% elif explanation.explanation_type == 'all' %}
+                                        全部解释
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if explanation.status == 'pending' %}
+                                        <span class="badge bg-secondary">待处理</span>
+                                        {% elif explanation.status == 'running' %}
+                                        <span class="badge bg-warning">处理中</span>
+                                        {% elif explanation.status == 'completed' %}
+                                        <span class="badge bg-success">已完成</span>
+                                        {% elif explanation.status == 'error' %}
+                                        <span class="badge bg-danger">错误</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ explanation.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <a href="{{ url_for('result_explanation.detail', explanation_id=explanation.id) }}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-chat-square-text fs-1 text-muted"></i>
+                        <p class="mt-2 text-muted">暂无解释结果</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-lightning me-2"></i>快捷操作
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if inference_task.status == 'completed' %}
+                        <a href="{{ url_for('result_explanation.explain', inference_id=inference_task.id) }}" class="btn btn-warning">
+                            <i class="bi bi-chat-square-text me-2"></i>生成结果解释
+                        </a>
+                        <a href="{{ url_for('result_display.results') }}" class="btn btn-success">
+                            <i class="bi bi-graph-up me-2"></i>查看结果展示
+                        </a>
+                        {% elif inference_task.status == 'error' %}
+                        <form method="POST" action="{{ url_for('model_inference.retry', inference_id=inference_task.id) }}">
+                            <button type="submit" class="btn btn-warning w-100" 
+                                    onclick="return confirm('确定要重试此任务吗？')">
+                                <i class="bi bi-arrow-repeat me-2"></i>重试任务
+                            </button>
+                        </form>
+                        {% elif inference_task.status == 'running' %}
+                        <div class="alert alert-info text-center mb-0">
+                            <i class="bi bi-hourglass-split me-2"></i>推理进行中...
+                        </div>
+                        {% elif inference_task.status == 'pending' %}
+                        <div class="alert alert-secondary text-center mb-0">
+                            <i class="bi bi-clock me-2"></i>任务正在排队中...
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-secondary">
+                        <i class="bi bi-stars me-2"></i>推理进度
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>
+                                {% if inference_task.status == 'pending' %}
+                                <i class="bi bi-clock"></i> 等待中
+                                {% elif inference_task.status == 'running' %}
+                                <i class="bi bi-hourglass-split"></i> 推理中
+                                {% elif inference_task.status == 'completed' %}
+                                <i class="bi bi-check-circle-fill text-success"></i> 已完成
+                                {% elif inference_task.status == 'error' %}
+                                <i class="bi bi-x-circle-fill text-danger"></i> 失败
+                                {% endif %}
+                            </small>
+                            <small class="text-muted">
+                                {% if inference_task.status == 'pending' %}0{% elif inference_task.status == 'running' %}50{% elif inference_task.status == 'completed' %}100{% else %}0{% endif %}%
+                            </small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar 
+                                {% if inference_task.status == 'completed' %}bg-success
+                                {% elif inference_task.status == 'error' %}bg-danger
+                                {% else %}bg-info{% endif %}" 
+                                role="progressbar" 
+                                style="width: {% if inference_task.status == 'pending' %}0%{% elif inference_task.status == 'running' %}50%{% elif inference_task.status == 'completed' %}100%{% else %}0%{% endif %}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item py-2 px-0 {% if inference_task.status in ['running', 'completed'] %}text-success{% endif %}">
+                            <i class="bi {% if inference_task.status in ['running', 'completed'] %}bi-check-circle{% else %}bi-circle{% endif %} me-2"></i>
+                            数据加载
+                        </div>
+                        <div class="list-group-item py-2 px-0 {% if inference_task.status == 'completed' %}text-success{% endif %}">
+                            <i class="bi {% if inference_task.status == 'completed' %}bi-check-circle{% else %}bi-circle{% endif %} me-2"></i>
+                            特征提取
+                        </div>
+                        <div class="list-group-item py-2 px-0 {% if inference_task.status == 'completed' %}text-success{% endif %}">
+                            <i class="bi {% if inference_task.status == 'completed' %}bi-check-circle{% else %}bi-circle{% endif %} me-2"></i>
+                            模型推理
+                        </div>
+                        <div class="list-group-item py-2 px-0 {% if inference_task.status == 'completed' %}text-success{% endif %}">
+                            <i class="bi {% if inference_task.status == 'completed' %}bi-check-circle{% else %}bi-circle{% endif %} me-2"></i>
+                            结果保存
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="bi bi-code-slash me-2"></i>预留接口
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6><i class="bi bi-plug text-primary me-2"></i>模型接口</h6>
+                        <div class="bg-light p-2 rounded">
+                            <code class="small text-muted">
+                                /api/models<br>
+                                /api/inference/run
+                            </code>
+                        </div>
+                    </div>
+                    <hr>
+                    <div>
+                        <h6><i class="bi bi-box text-success me-2"></i>支持框架</h6>
+                        <ul class="text-muted small mb-0 ps-3">
+                            <li>TensorFlow / Keras</li>
+                            <li>PyTorch</li>
+                            <li>Scikit-learn</li>
+                            <li>ONNX 模型</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
