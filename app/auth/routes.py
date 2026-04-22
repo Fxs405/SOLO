@@ -1,6 +1,6 @@
 from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, current_user, login_required
-from werkzeug.urls import url_parse
+from urllib.parse import urlparse
 from app import db
 from app.auth import auth
 from app.forms import LoginForm, RegistrationForm
@@ -24,7 +24,7 @@ def login():
         db.session.commit()
         
         next_page = request.args.get('next')
-        if not next_page or url_parse(next_page).netloc != '':
+        if not next_page or urlparse(next_page).netloc != '':
             next_page = url_for('main.index')
         
         flash(f'欢迎回来, {user.username}!', 'success')
