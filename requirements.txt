@@ -1,0 +1,13 @@
+Flask==3.0.0
+Flask-CORS==4.0.0
+Flask-JWT-Extended==4.6.0
+Flask-SQLAlchemy==3.1.1
+pandas==2.1.4
+numpy==1.26.3
+scikit-learn==1.4.0
+torch==2.1.2
+shap==0.44.1
+matplotlib==3.8.2
+python-dotenv==1.0.0
+werkzeug==3.0.1
+bcrypt==4.1.2
